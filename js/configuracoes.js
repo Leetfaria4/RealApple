@@ -1,70 +1,119 @@
 const $ = id => document.getElementById(id);
 
-let vendedores = JSON.parse(
-    localStorage.getItem("realAppleVendedores") || "[]"
-);
-
+let vendedores = [];
 let editandoId = null;
+let salvando = false;
+let erroVendedores = "";
 
-function salvarVendedores() {
+// CARREGAR VENDEDORES
 
-    localStorage.setItem(
-        "realAppleVendedores",
-        JSON.stringify(vendedores)
-    );
+async function carregarVendedores() {
+
+    const { data, error } = await db
+        .from("vendedores")
+        .select("*")
+        .order("nome");
+
+    if (error) {
+
+        console.error(error);
+        erroVendedores = "Não foi possível carregar os vendedores.";
+
+    } else {
+
+        vendedores = data || [];
+        erroVendedores = "";
+
+    }
+
+    renderizarVendedores();
 
 }
 
-$("form-vendedor").addEventListener("submit", event => {
+// CADASTRAR OU EDITAR
+
+$("form-vendedor").addEventListener("submit", async event => {
 
     event.preventDefault();
+
+    if (salvando) return;
 
     const nome = $("nome-vendedor").value.trim();
 
     if (!nome) return;
 
-    const duplicado = vendedores.some(vendedor =>
-        vendedor.nome.toLowerCase() === nome.toLowerCase() &&
-        vendedor.id !== editandoId
-    );
+    salvando = true;
 
-    if (duplicado) {
-        alert("Já existe um vendedor com esse nome.");
-        return;
+    $("salvar-vendedor").disabled = true;
+    $("salvar-vendedor").textContent = "Salvando...";
+
+    try {
+
+        let resultado;
+
+        if (editandoId) {
+
+            resultado = await db
+                .from("vendedores")
+                .update({ nome })
+                .eq("id", editandoId)
+                .select("id")
+                .single();
+
+        } else {
+
+            resultado = await db
+                .from("vendedores")
+                .insert({
+                    nome,
+                    ativo: true
+                })
+                .select("id")
+                .single();
+
+        }
+
+        if (resultado.error) throw resultado.error;
+
+        editandoId = null;
+
+        $("form-vendedor").reset();
+
+        await carregarVendedores();
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (error.code === "23505") {
+
+            alert("Já existe um vendedor com esse nome.");
+
+        } else {
+
+            alert("Não foi possível salvar o vendedor.");
+
+        }
+
+    } finally {
+
+        salvando = false;
+
+        $("salvar-vendedor").disabled = false;
+
+        $("salvar-vendedor").textContent = editandoId
+            ? "Salvar alterações"
+            : "+ Adicionar vendedor";
+
     }
-
-    if (editandoId) {
-
-        vendedores = vendedores.map(vendedor =>
-            vendedor.id === editandoId
-                ? { ...vendedor, nome }
-                : vendedor
-        );
-
-    } else {
-
-        vendedores.push({
-            id: crypto.randomUUID(),
-            nome: nome,
-            ativo: true
-        });
-
-    }
-
-    salvarVendedores();
-
-    editandoId = null;
-
-    $("form-vendedor").reset();
-
-    $("salvar-vendedor").textContent =
-        "+ Adicionar vendedor";
-
-    renderizarVendedores();
 
 });
 
+// EDITAR VENDEDOR
+
 function editarVendedor(id) {
+
+    if (salvando) return;
 
     const vendedor = vendedores.find(
         item => item.id === id
@@ -83,7 +132,11 @@ function editarVendedor(id) {
 
 }
 
-function alterarStatus(id) {
+// ATIVAR OU DESATIVAR
+
+async function alterarStatus(id) {
+
+    if (salvando) return;
 
     const vendedor = vendedores.find(
         item => item.id === id
@@ -99,12 +152,38 @@ function alterarStatus(id) {
         return;
     }
 
-    vendedor.ativo = !vendedor.ativo;
+    salvando = true;
 
-    salvarVendedores();
-    renderizarVendedores();
+    try {
+
+        const { error } = await db
+            .from("vendedores")
+            .update({
+                ativo: !vendedor.ativo
+            })
+            .eq("id", id)
+            .select("id")
+            .single();
+
+        if (error) throw error;
+
+        await carregarVendedores();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Não foi possível alterar o status.");
+
+    } finally {
+
+        salvando = false;
+
+    }
 
 }
+
+// RENDERIZAR VENDEDORES
 
 function renderizarVendedores() {
 
@@ -112,14 +191,14 @@ function renderizarVendedores() {
 
     tabela.replaceChildren();
 
-    if (vendedores.length === 0) {
+    if (erroVendedores || vendedores.length === 0) {
 
         const celula = tabela.insertRow().insertCell();
 
         celula.colSpan = 3;
         celula.className = "empty-state";
 
-        celula.textContent =
+        celula.textContent = erroVendedores ||
             "Nenhum vendedor cadastrado.";
 
         return;
@@ -156,7 +235,9 @@ function renderizarVendedores() {
         editar.textContent = "Editar";
 
         editar.addEventListener("click", () => {
+
             editarVendedor(vendedor.id);
+
         });
 
         const alterar = document.createElement("button");
@@ -170,7 +251,9 @@ function renderizarVendedores() {
             : "Ativar";
 
         alterar.addEventListener("click", () => {
+
             alterarStatus(vendedor.id);
+
         });
 
         acoes.append(editar, alterar);
@@ -179,4 +262,22 @@ function renderizarVendedores() {
 
 }
 
-renderizarVendedores();
+// INICIAR
+
+async function iniciarConfiguracoes() {
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) return;
+
+    const acesso = await db.rpc("usuario_autorizado");
+
+    if (acesso.error || acesso.data !== true) return;
+
+    await carregarVendedores();
+
+    window.addEventListener("focus", carregarVendedores);
+
+}
+
+iniciarConfiguracoes();

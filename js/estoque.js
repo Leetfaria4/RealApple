@@ -6,27 +6,57 @@ const pesquisa = document.getElementById("pesquisa");
 
 let categoriaAtual = "lacrado";
 let editandoId = null;
+let aparelhos = [];
+let salvando = false;
+let erroEstoque = "";
 
-// Armazenamento temporário para testes
-let aparelhos = JSON.parse(
-    localStorage.getItem("realAppleEstoque") || "[]"
-);
+// CONSULTAR ESTOQUE ONLINE
 
-function salvarEstoque() {
-    localStorage.setItem(
-        "realAppleEstoque",
-        JSON.stringify(aparelhos)
-    );
+async function carregarEstoque() {
+
+    try {
+
+        const { data, error } = await db
+            .from("estoque")
+            .select("*")
+            .eq("status", "disponivel")
+            .order("criado_em", { ascending: false });
+
+        if (error) throw error;
+
+        aparelhos = data || [];
+        erroEstoque = "";
+
+    } catch (error) {
+
+        console.error(error);
+
+        erroEstoque =
+            "Não foi possível carregar o estoque.";
+
+    }
+
+    renderizarEstoque();
+
 }
 
+// CAMPOS DOS SEMINOVOS
+
 function atualizarCampos() {
+
     camposSeminovo.hidden = tipo.value !== "seminovo";
+
 }
 
 tipo.addEventListener("change", atualizarCampos);
 
+// ABRIR CADASTRO
+
 document.getElementById("abrir-cadastro")
     .addEventListener("click", () => {
+
+        if (salvando) return;
+
         form.reset();
         editandoId = null;
 
@@ -39,11 +69,25 @@ document.getElementById("abrir-cadastro")
             .textContent = "Cadastrar aparelho";
 
         atualizarCampos();
+
         modal.showModal();
+
     });
 
 document.getElementById("fechar-cadastro")
-    .addEventListener("click", () => modal.close());
+    .addEventListener("click", () => {
+
+        if (!salvando) modal.close();
+
+    });
+
+modal.addEventListener("cancel", event => {
+
+    if (salvando) event.preventDefault();
+
+});
+
+// ABAS LACRADOS E SEMINOVOS
 
 document.querySelectorAll(".tab").forEach(tab => {
 
@@ -58,70 +102,192 @@ document.querySelectorAll(".tab").forEach(tab => {
         tab.classList.add("active");
 
         renderizarEstoque();
+
     });
 
 });
 
-form.addEventListener("submit", event => {
+// CADASTRAR OU EDITAR APARELHO
+
+form.addEventListener("submit", async event => {
 
     event.preventDefault();
 
+    if (salvando) return;
+
     const seminovo = tipo.value === "seminovo";
 
+    const bateria = document.getElementById("bateria").value;
+
+    const imei = document.getElementById("imei").value.trim();
+
     const aparelho = {
-        id: editandoId || crypto.randomUUID(),
+
         tipo: tipo.value,
+
         modelo: document.getElementById("modelo").value.trim(),
-        armazenamento: document.getElementById("armazenamento").value,
+
+        armazenamento:
+            document.getElementById("armazenamento").value,
+
         cor: document.getElementById("cor").value.trim(),
-        bateria: seminovo ? document.getElementById("bateria").value : "",
-        pecas: seminovo ? document.getElementById("pecas").value : "",
-        imei: seminovo ? document.getElementById("imei").value : "",
-        observacoes: seminovo ? document.getElementById("observacoes").value : ""
+
+        bateria: seminovo && bateria !== ""
+            ? Number(bateria)
+            : null,
+
+        pecas: seminovo
+            ? document.getElementById("pecas").value.trim() || null
+            : null,
+
+        imei: seminovo
+            ? imei || null
+            : null,
+
+        observacoes: seminovo
+            ? document.getElementById("observacoes").value.trim() || null
+            : null
+
     };
 
-    if (!aparelho.modelo || !aparelho.cor) return;
+    if (!aparelho.modelo || !aparelho.cor ||
+        !aparelho.armazenamento) {
 
-    if (editandoId) {
-        aparelhos = aparelhos.map(item =>
-            item.id === editandoId ? aparelho : item
-        );
-    } else {
-        aparelhos.push(aparelho);
+        alert("Preencha os campos obrigatórios.");
+        return;
+
     }
 
-    salvarEstoque();
+    if (seminovo && imei && !/^\d{15}$/.test(imei)) {
 
-    categoriaAtual = aparelho.tipo;
+        alert("O IMEI deve conter exatamente 15 números.");
+        return;
 
-    document.querySelectorAll(".tab").forEach(tab => {
-        tab.classList.toggle(
-            "active",
-            tab.dataset.tipo === categoriaAtual
-        );
-    });
+    }
 
-    modal.close();
-    form.reset();
-    pesquisa.value = "";
+    if (aparelho.bateria !== null &&
+        (!Number.isInteger(aparelho.bateria) ||
+        aparelho.bateria < 0 ||
+        aparelho.bateria > 100)) {
 
-    renderizarEstoque();
+        alert("Informe uma porcentagem de bateria válida.");
+        return;
+
+    }
+
+    const botao = document.getElementById("salvar-aparelho");
+
+    salvando = true;
+    botao.disabled = true;
+    botao.textContent = "Salvando...";
+
+    try {
+
+        let resultado;
+
+        if (editandoId) {
+
+            resultado = await db
+                .from("estoque")
+                .update(aparelho)
+                .eq("id", editandoId)
+                .eq("status", "disponivel")
+                .select("id")
+                .single();
+
+        } else {
+
+            resultado = await db
+                .from("estoque")
+                .insert(aparelho)
+                .select("id")
+                .single();
+
+        }
+
+        if (resultado.error) throw resultado.error;
+
+        categoriaAtual = aparelho.tipo;
+
+        document.querySelectorAll(".tab").forEach(tab => {
+
+            tab.classList.toggle(
+                "active",
+                tab.dataset.tipo === categoriaAtual
+            );
+
+        });
+
+        modal.close();
+
+        form.reset();
+
+        pesquisa.value = "";
+
+        editandoId = null;
+
+        await carregarEstoque();
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (error.code === "23505") {
+
+            alert("Já existe um aparelho com esse IMEI no estoque.");
+
+        } else {
+
+            alert(
+                "Não foi possível salvar o aparelho. " +
+                "Verifique a conexão e tente novamente."
+            );
+
+        }
+
+    } finally {
+
+        salvando = false;
+        botao.disabled = false;
+
+        botao.textContent = editandoId
+            ? "Salvar alterações"
+            : "Cadastrar aparelho";
+
+    }
 
 });
 
+// EDITAR APARELHO
+
 function editarAparelho(id) {
+
+    if (salvando) return;
 
     const aparelho = aparelhos.find(item => item.id === id);
 
     if (!aparelho) return;
 
+    form.reset();
+
     editandoId = id;
 
-    Object.entries(aparelho).forEach(([campo, valor]) => {
+    const campos = [
+        "tipo",
+        "modelo",
+        "armazenamento",
+        "cor",
+        "bateria",
+        "pecas",
+        "imei",
+        "observacoes"
+    ];
+
+    campos.forEach(campo => {
 
         const elemento = document.getElementById(campo);
 
-        if (elemento) elemento.value = valor;
+        elemento.value = aparelho[campo] ?? "";
 
     });
 
@@ -132,9 +298,12 @@ function editarAparelho(id) {
         .textContent = "Salvar alterações";
 
     atualizarCampos();
+
     modal.showModal();
 
 }
+
+// RENDERIZAR TABELA
 
 function renderizarEstoque() {
 
@@ -165,7 +334,14 @@ function renderizarEstoque() {
     ];
 
     if (seminovo) {
-        colunas.push("Bateria", "Peças trocadas", "IMEI", "Observações");
+
+        colunas.push(
+            "Bateria",
+            "Peças trocadas",
+            "IMEI",
+            "Observações"
+        );
+
     }
 
     colunas.push("Status", "Ações");
@@ -176,19 +352,25 @@ function renderizarEstoque() {
     const linhaHead = head.insertRow();
 
     colunas.forEach(coluna => {
+
         const th = document.createElement("th");
+
         th.textContent = coluna;
+
         linhaHead.appendChild(th);
+
     });
 
-    if (filtrados.length === 0) {
+    if (erroEstoque || filtrados.length === 0) {
 
         const linha = body.insertRow();
         const celula = linha.insertCell();
 
         celula.colSpan = colunas.length;
         celula.className = "empty-state";
-        celula.textContent = "Nenhum aparelho encontrado.";
+
+        celula.textContent = erroEstoque ||
+            "Nenhum aparelho encontrado.";
 
         return;
 
@@ -205,16 +387,27 @@ function renderizarEstoque() {
         ];
 
         if (seminovo) {
+
             valores.push(
-                aparelho.bateria !== "" ? aparelho.bateria + "%" : "—",
+
+                aparelho.bateria !== null
+                    ? aparelho.bateria + "%"
+                    : "—",
+
                 aparelho.pecas || "—",
+
                 aparelho.imei || "—",
+
                 aparelho.observacoes || "—"
+
             );
+
         }
 
         valores.forEach(valor => {
+
             linha.insertCell().textContent = valor;
+
         });
 
         const status = document.createElement("span");
@@ -225,30 +418,65 @@ function renderizarEstoque() {
         linha.insertCell().appendChild(status);
 
         const acoes = linha.insertCell();
+
         acoes.className = "acoes-estoque";
 
         const editar = document.createElement("button");
+
         editar.className = "btn-editar";
         editar.textContent = "Editar";
 
         editar.addEventListener("click", () => {
+
             editarAparelho(aparelho.id);
+
         });
 
         const vender = document.createElement("button");
+
         vender.className = "btn-vender";
         vender.textContent = "Vender";
 
         vender.addEventListener("click", () => {
-            alert("A integração com vendas será configurada na próxima etapa.");
-        });
 
+        window.location.href =
+        "vendas.html?aparelho=" +
+        encodeURIComponent(aparelho.id);
+
+        });
+        
         acoes.append(editar, vender);
 
     });
 
 }
 
+// PESQUISA
+
 pesquisa.addEventListener("input", renderizarEstoque);
 
-renderizarEstoque();
+// INICIAR ESTOQUE
+
+async function iniciarEstoque() {
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) return;
+
+    const acesso = await db.rpc("usuario_autorizado");
+
+    if (acesso.error || acesso.data !== true) return;
+
+    await carregarEstoque();
+
+    // Atualizar ao retornar à página
+
+    window.addEventListener("focus", carregarEstoque);
+
+    // Atualizar estoque a cada 30 segundos
+
+    setInterval(carregarEstoque, 30000);
+
+}
+
+iniciarEstoque();
