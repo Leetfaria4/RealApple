@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real Apple | Histórico de vendas</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="assets/logo.png">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <img src="assets/logo.png"
+             alt="Real Apple" class="sidebar-logo">
+
+        <p class="menu-title">GERENCIAMENTO</p>
+
+        <nav>
+            <a href="dashboard.html">Visão geral</a>
+            <a href="estoque.html">Estoque</a>
+            <a href="vendas.html">Vendas diárias</a>
+            <a href="historico.html" class="active">Histórico de vendas</a>
+            <a href="configuracoes.html">Configurações</a>
+        </nav>
+
+        <a href="index.html" class="logout">Voltar ao login</a>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Histórico de vendas</h1>
+                <p>Consulte todas as vendas realizadas na loja.</p>
+            </div>
+
+            <button id="exportar-excel" class="btn-exportar">
+                Exportar para Excel
+            </button>
+
+        </header>
+
+        <section class="filtros-panel">
+
+            <h2>Filtrar vendas</h2>
+
+            <div class="filtros-grid">
+
+                <div>
+                    <label for="data-inicial">Data inicial</label>
+                    <input type="date" id="data-inicial">
+                </div>
+
+                <div>
+                    <label for="data-final">Data final</label>
+                    <input type="date" id="data-final">
+                </div>
+
+                <div>
+                    <label for="filtro-vendedor">Vendedor</label>
+                    <select id="filtro-vendedor">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtro-categoria">Categoria</label>
+
+                    <select id="filtro-categoria">
+                        <option value="">Todas</option>
+                        <option value="lacrado">Lacrados</option>
+                        <option value="seminovo">Seminovos</option>
+                        <option value="acessorio">Acessórios</option>
+                        <option value="servico">Serviços</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtro-pagamento">Pagamento</label>
+
+                    <select id="filtro-pagamento">
+                        <option value="">Todos</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Crédito">Crédito</option>
+                        <option value="Débito">Débito</option>
+                        <option value="Misto">Misto</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtro-produto">Pesquisar produto</label>
+
+                    <input type="search" id="filtro-produto"
+                           placeholder="Ex.: iPhone, película...">
+                </div>
+
+            </div>
+
+            <div class="filtros-acoes">
+
+                <button id="filtrar-vendas">
+                    Filtrar vendas
+                </button>
+
+                <button id="limpar-filtros" class="btn-limpar">
+                    Limpar filtros
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="dashboard-cards historico-cards">
+
+            <div class="stat-card">
+                <p>Faturamento do período</p>
+                <h2 id="historico-total">R$ 0,00</h2>
+                <span>Total vendido</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Vendas realizadas</p>
+                <h2 id="historico-quantidade">0</h2>
+                <span>Registros encontrados</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Aparelhos vendidos</p>
+                <h2 id="historico-aparelhos">0</h2>
+                <span>Lacrados e seminovos</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Ticket médio</p>
+                <h2 id="historico-media">R$ 0,00</h2>
+                <span>Valor médio por venda</span>
+            </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Resumo por pagamento</h2>
+
+            <div class="resumo-pagamentos"
+                 id="historico-pagamentos">
+            </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Registros de vendas</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Vendedor</th>
+                            <th>Qtd.</th>
+                            <th>Pagamento</th>
+                            <th>Valor</th>
+                            <th>Observações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historico-body"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/historico.js"></script>
+
+</body>
+</html>

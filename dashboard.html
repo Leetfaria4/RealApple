@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Apple | Painel</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="assets/logo.png">
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <img src="assets/logo.png" 
+             alt="Real Apple" class="sidebar-logo">
+
+        <p class="menu-title">GERENCIAMENTO</p>
+
+        <nav>
+            <a href="dashboard.html" class="active">Visão geral</a>
+            <a href="estoque.html">Estoque</a>
+            <a href="vendas.html">Vendas diárias</a>
+            <a href="historico.html">Histórico de vendas</a>
+            <a href="configuracoes.html">Configurações</a>
+        </nav>
+
+        <a href="index.html" class="logout">Voltar ao login</a>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Visão geral</h1>
+                <p>Acompanhe o gerenciamento da loja.</p>
+            </div>
+
+            <span id="data-atual"></span>
+        </header>
+
+        <section class="dashboard-cards">
+
+            <div class="stat-card">
+                <p>Aparelhos lacrados</p>
+                <h2 id="total-lacrados">0</h2>
+                <span>Disponíveis em estoque</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Aparelhos seminovos</p>
+                <h2 id="total-seminovos">0</h2>
+                <span>Disponíveis em estoque</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Vendas de hoje</p>
+                <h2 id="total-vendas">0</h2>
+                <span>Vendas realizadas</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Faturamento de hoje</p>
+                <h2 id="faturamento">R$ 0,00</h2>
+                <span>Total vendido</span>
+            </div>
+
+        </section>
+
+        <section class="quick-actions">
+
+            <h2>Acesso rápido</h2>
+
+            <div class="action-buttons">
+                <a href="estoque.html" class="action-button">
+                    + Cadastrar aparelho
+                </a>
+
+                <a href="vendas.html" class="action-button gold">
+                    + Registrar venda
+                </a>
+            </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Últimas vendas</h2>
+
+            <div class="table-container">
+                <table>
+                   <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Vendedor</th>
+                    <th>Pagamento</th>
+                    <th>Valor</th>
+                    <th>Data</th>
+                </tr>
+                    </thead>
+
+                    <tbody id="lista-vendas"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real Apple | Login</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="assets/logo.png">
+</head>
+<body class="login-page">
+
+    <main class="login-container">
+
+        <img src="assets/logo.png"
+             alt="Real Apple Pinhalzinho"
+             class="login-logo">
+
+        <h1>Bem-vindo!</h1>
+        <p class="subtitle">Sistema de gerenciamento interno</p>
+
+        <form id="login-form">
+
+            <label for="email">E-mail</label>
+            <input type="email" id="email"
+                   placeholder="Digite seu e-mail"
+                   autocomplete="username" required>
+
+            <label for="senha">Senha</label>
+            <input type="password" id="senha"
+                   placeholder="Digite sua senha"
+                   autocomplete="current-password" required>
+
+            <button type="submit">Entrar no sistema</button>
+
+            <p id="login-message" role="status"></p>
+
+        </form>
+
+        <footer>
+            Real Apple Pinhalzinho © 2026
+        </footer>
+
+    </main>
+
+    <script>
+        document.getElementById("login-form")
+            .addEventListener("submit", function(event) {
+                event.preventDefault();
+                document.getElementById("login-message")
+                    .textContent = "Login ainda não configurado.";
+            });
+    </script>
+
+</body>
+</html>

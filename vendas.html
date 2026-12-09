@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real Apple | Vendas</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="assets/logo.png">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <img src="assets/logo.png"
+             alt="Real Apple" class="sidebar-logo">
+
+        <p class="menu-title">GERENCIAMENTO</p>
+
+        <nav>
+            <a href="dashboard.html">Visão geral</a>
+            <a href="estoque.html">Estoque</a>
+            <a href="vendas.html" class="active">Vendas diárias</a>
+            <a href="historico.html">Histórico de vendas</a>
+            <a href="configuracoes.html">Configurações</a>
+        </nav>
+
+        <a href="index.html" class="logout">Voltar ao login</a>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Vendas diárias</h1>
+                <p>Registre e acompanhe as vendas da loja.</p>
+            </div>
+
+            <button class="btn-novo" id="nova-venda">
+                + Registrar venda
+            </button>
+        </header>
+
+        <section class="dashboard-cards">
+
+            <div class="stat-card">
+                <p>Faturamento de hoje</p>
+                <h2 id="total-dia">R$ 0,00</h2>
+                <span>Total vendido</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Vendas realizadas</p>
+                <h2 id="quantidade-vendas">0</h2>
+                <span>Registros de hoje</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Aparelhos vendidos</p>
+                <h2 id="aparelhos-vendidos">0</h2>
+                <span>Lacrados e seminovos</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Outras vendas</p>
+                <h2 id="outras-vendas">0</h2>
+                <span>Acessórios e serviços</span>
+            </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Resumo por pagamento</h2>
+
+            <div class="resumo-pagamentos"
+                 id="resumo-pagamentos">
+            </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Vendas de hoje</h2>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <th>Produto</th>
+                            <th>Vendedor</th>
+                            <th>Quantidade</th>
+                            <th>Pagamento</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabela-vendas"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="modal-venda" class="modal">
+
+        <div class="modal-header">
+            <h2>Registrar venda</h2>
+
+            <button type="button"
+                    class="btn-fechar"
+                    id="fechar-venda">×</button>
+        </div>
+
+        <form id="form-venda">
+
+            <label for="vendedor">Vendedor(a)</label>
+             <select id="vendedor" required>
+            <option value="">Selecione o vendedor</option>
+            </select>
+            <p class="aviso-vendedor" id="aviso-vendedor" hidden>
+            Nenhum vendedor ativo.
+            <a href="configuracoes.html">Cadastrar vendedor</a>
+            </p>
+
+            <label for="categoria-venda">Categoria</label>
+
+            <select id="categoria-venda" required>
+                <option value="acessorio">Acessório</option>
+                <option value="lacrado">Aparelho lacrado</option>
+                <option value="seminovo">Aparelho seminovo</option>
+                <option value="servico">Serviço</option>
+                <option value="outros">Outros</option>
+            </select>
+
+            <div id="campo-produto">
+
+                <label for="produto">Descrição do produto</label>
+                <input type="text" id="produto"
+                       placeholder="Ex.: Capinha iPhone 11">
+
+            </div>
+
+            <div id="campo-aparelho" hidden>
+
+                <label for="aparelho-venda">
+                    Selecione o aparelho
+                </label>
+
+                <select id="aparelho-venda"></select>
+
+            </div>
+
+            <label for="quantidade">Quantidade</label>
+            <input type="number" id="quantidade"
+                   min="1" value="1" required>
+
+            <label for="valor-venda">Valor unitário (R$)</label>
+            <input type="number" id="valor-venda"
+                   min="0.01" step="0.01"
+                   placeholder="0,00" required>
+
+            <label for="pagamento">Forma de pagamento</label>
+
+            <select id="pagamento" required>
+                <option value="">Selecione</option>
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Crédito">Cartão de crédito</option>
+                <option value="Débito">Cartão de débito</option>
+                <option value="Misto">Pagamento misto</option>
+            </select>
+
+            <div id="campos-misto" hidden>
+
+                <label for="misto-pix">Valor em Pix</label>
+                <input type="number" id="misto-pix"
+                       min="0" step="0.01" value="0">
+
+                <label for="misto-dinheiro">Valor em dinheiro</label>
+                <input type="number" id="misto-dinheiro"
+                       min="0" step="0.01" value="0">
+
+                <label for="misto-credito">Valor em crédito</label>
+                <input type="number" id="misto-credito"
+                       min="0" step="0.01" value="0">
+
+                <label for="misto-debito">Valor em débito</label>
+                <input type="number" id="misto-debito"
+                       min="0" step="0.01" value="0">
+
+            </div>
+
+            <label for="observacao-venda">Observações</label>
+            <textarea id="observacao-venda" rows="2"
+                      placeholder="Opcional"></textarea>
+
+            <div class="total-venda">
+                <span>Total da venda</span>
+                <strong id="preview-total">R$ 0,00</strong>
+            </div>
+
+            <button type="submit">Confirmar venda</button>
+
+        </form>
+
+    </dialog>
+
+    <script src="js/vendas.js"></script>
+
+</body>
+</html>

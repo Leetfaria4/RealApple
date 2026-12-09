@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Apple | Estoque</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="assets/logo.png">
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <img src="assets/logo.png"
+             alt="Real Apple" class="sidebar-logo">
+
+        <p class="menu-title">GERENCIAMENTO</p>
+
+        <nav>
+            <a href="dashboard.html">Visão geral</a>
+            <a href="estoque.html" class="active">Estoque</a>
+            <a href="vendas.html">Vendas diárias</a>
+            <a href="historico.html">Histórico de vendas</a>
+            <a href="configuracoes.html">Configurações</a>
+        </nav>
+
+        <a href="index.html" class="logout">Voltar ao login</a>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Estoque</h1>
+                <p>Gerencie os aparelhos disponíveis na loja.</p>
+            </div>
+
+            <button class="btn-novo" id="abrir-cadastro">
+                + Cadastrar aparelho
+            </button>
+        </header>
+
+        <section class="estoque-panel">
+
+            <div class="estoque-tabs">
+                <button class="tab active" data-tipo="lacrado">
+                    Lacrados
+                </button>
+
+                <button class="tab" data-tipo="seminovo">
+                    Seminovos
+                </button>
+            </div>
+
+            <input type="search" id="pesquisa"
+                   placeholder="Pesquisar modelo, cor ou armazenamento...">
+
+            <div class="table-container">
+                <table>
+                    <thead id="estoque-head"></thead>
+                    <tbody id="estoque-body"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="modal-cadastro" class="modal">
+
+        <div class="modal-header">
+            <h2 id="modal-titulo">Cadastrar aparelho</h2>
+            <button type="button" class="btn-fechar"
+                    id="fechar-cadastro">×</button>
+        </div>
+
+        <form id="form-estoque">
+
+            <label for="tipo">Categoria</label>
+            <select id="tipo" required>
+                <option value="lacrado">Lacrado</option>
+                <option value="seminovo">Seminovo</option>
+            </select>
+
+            <label for="modelo">Modelo</label>
+            <input type="text" id="modelo"
+                   placeholder="Ex.: iPhone 17 Pro Max" required>
+
+            <label for="armazenamento">Armazenamento</label>
+            <select id="armazenamento" required>
+                <option value="">Selecione</option>
+                <option>64 GB</option>
+                <option>128 GB</option>
+                <option>256 GB</option>
+                <option>512 GB</option>
+                <option>1 TB</option>
+                <option>2 TB</option>
+            </select>
+
+            <label for="cor">Cor</label>
+            <input type="text" id="cor"
+                   placeholder="Ex.: Branco" required>
+
+            <div id="campos-seminovo" hidden>
+
+                <label for="bateria">Saúde da bateria (%)</label>
+                <input type="number" id="bateria"
+                       min="0" max="100" placeholder="Ex.: 95">
+
+                <label for="pecas">Peças trocadas</label>
+                <textarea id="pecas" rows="3"
+                    placeholder="Descreva as peças trocadas, se houver."></textarea>
+
+                <label for="imei">IMEI</label>
+                <input type="text" id="imei"
+                       inputmode="numeric" maxlength="15">
+
+                <label for="observacoes">Observações</label>
+                <textarea id="observacoes" rows="3"
+                    placeholder="Estado de conservação, marcas de uso..."></textarea>
+
+            </div>
+
+            <button type="submit" id="salvar-aparelho">
+                Cadastrar aparelho
+            </button>
+
+        </form>
+
+    </dialog>
+
+    <script src="js/estoque.js"></script>
+
+</body>
+</html>
