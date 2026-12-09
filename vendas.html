@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,8 +15,7 @@
 
     <aside class="sidebar">
 
-        <img src="assets/logo.png"
-             alt="Real Apple" class="sidebar-logo">
+        <img src="assets/logo.png" alt="Real Apple" class="sidebar-logo">
 
         <p class="menu-title">GERENCIAMENTO</p>
 
@@ -24,6 +24,7 @@
             <a href="estoque.html">Estoque</a>
             <a href="vendas.html" class="active">Vendas diárias</a>
             <a href="historico.html">Histórico de vendas</a>
+            <a href="manutencao.html">Manutenção</a>
             <a href="configuracoes.html">Configurações</a>
         </nav>
 
@@ -34,6 +35,7 @@
     <main class="dashboard-content">
 
         <header class="dashboard-header">
+
             <div>
                 <h1>Vendas diárias</h1>
                 <p>Registre e acompanhe as vendas da loja.</p>
@@ -42,6 +44,7 @@
             <button class="btn-novo" id="nova-venda">
                 + Registrar venda
             </button>
+
         </header>
 
         <section class="dashboard-cards">
@@ -76,9 +79,13 @@
 
             <h2>Resumo por pagamento</h2>
 
-            <div class="resumo-pagamentos"
-                 id="resumo-pagamentos">
-            </div>
+            <div class="resumo-pagamentos" id="resumo-pagamentos"></div>
+
+            <p style="font-size: 12px; opacity: 0.75; margin-top: 12px;">
+                Os aparelhos recebidos na troca não representam
+                recebimento em dinheiro. Os sinais são apresentados
+                separadamente.
+            </p>
 
         </section>
 
@@ -89,6 +96,7 @@
             <div class="table-container">
 
                 <table>
+
                     <thead>
                         <tr>
                             <th>Horário</th>
@@ -113,39 +121,127 @@
     <dialog id="modal-venda" class="modal">
 
         <div class="modal-header">
+
             <h2>Registrar venda</h2>
 
-            <button type="button"
-                    class="btn-fechar"
-                    id="fechar-venda">×</button>
+            <button type="button" class="btn-fechar" id="fechar-venda">
+                ×
+            </button>
+
         </div>
 
         <form id="form-venda">
 
+            <!-- RESERVA -->
+
+            <div id="campo-reserva" hidden>
+
+                <div class="resumo-reserva-venda">
+
+                    <h3>Venda de aparelho reservado</h3>
+
+                    <p>
+                        Sinal recebido:
+                        <strong id="sinal-recebido">R$ 0,00</strong>
+                    </p>
+
+                    <label for="tratamento-sinal">
+                        O que fazer com o sinal?
+                    </label>
+
+                    <select id="tratamento-sinal">
+
+                        <option value="abatido">
+                            Abater do valor da venda
+                        </option>
+
+                        <option value="devolvido">
+                            Devolver o sinal ao cliente
+                        </option>
+
+                    </select>
+
+                    <p>Valor a cobrar do cliente:</p>
+
+                    <strong id="valor-restante-reserva">
+                        R$ 0,00
+                    </strong>
+
+                    <p id="aviso-devolucao-sinal" hidden>
+                        Atenção: realize a devolução do sinal ao cliente.
+                        O sistema apenas registra a devolução.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- CLIENTE -->
+
+            <h3>Dados do cliente</h3>
+
+            <label for="nome-cliente">
+                Nome completo do cliente
+            </label>
+
+            <input type="text" id="nome-cliente"
+                autocomplete="off"
+                placeholder="Digite o nome do cliente">
+
+            <label for="telefone-cliente">
+                Telefone do cliente
+            </label>
+
+            <input type="tel" id="telefone-cliente"
+                maxlength="15"
+                autocomplete="off"
+                placeholder="(00) 00000-0000">
+
+            <label for="cpf-cliente">
+                CPF do cliente
+            </label>
+
+            <input type="text" id="cpf-cliente"
+                inputmode="numeric"
+                maxlength="14"
+                autocomplete="off"
+                placeholder="000.000.000-00">
+
+            <hr style="margin: 16px 0;">
+
+            <!-- VENDA -->
+
+            <h3>Dados da venda</h3>
+
             <label for="vendedor">Vendedor(a)</label>
-             <select id="vendedor" required>
-            <option value="">Selecione o vendedor</option>
+
+            <select id="vendedor" required>
+                <option value="">Selecione o vendedor</option>
             </select>
+
             <p class="aviso-vendedor" id="aviso-vendedor" hidden>
-            Nenhum vendedor ativo.
-            <a href="configuracoes.html">Cadastrar vendedor</a>
+                Nenhum vendedor ativo.
+                <a href="configuracoes.html">Cadastrar vendedor</a>
             </p>
 
             <label for="categoria-venda">Categoria</label>
 
             <select id="categoria-venda" required>
+
                 <option value="acessorio">Acessório</option>
                 <option value="lacrado">Aparelho lacrado</option>
                 <option value="seminovo">Aparelho seminovo</option>
                 <option value="servico">Serviço</option>
                 <option value="outros">Outros</option>
+
             </select>
 
             <div id="campo-produto">
 
                 <label for="produto">Descrição do produto</label>
+
                 <input type="text" id="produto"
-                       placeholder="Ex.: Capinha iPhone 11">
+                    placeholder="Ex.: Capinha iPhone 11">
 
             </div>
 
@@ -160,52 +256,200 @@
             </div>
 
             <label for="quantidade">Quantidade</label>
+
             <input type="number" id="quantidade"
-                   min="1" value="1" required>
+                min="1" value="1" required>
 
             <label for="valor-venda">Valor unitário (R$)</label>
+
             <input type="number" id="valor-venda"
-                   min="0.01" step="0.01"
-                   placeholder="0,00" required>
+                min="0.01"
+                step="0.01"
+                max="9999999999.99"
+                placeholder="0,00" required>
+
+            <!-- APARELHO DE ENTRADA -->
+
+            <div id="campo-troca" hidden>
+
+                <hr style="margin: 16px 0;">
+
+                <label for="possui-troca">
+                    Cliente deu um aparelho de entrada?
+                </label>
+
+                <select id="possui-troca">
+                    <option value="nao">Não</option>
+                    <option value="sim">Sim</option>
+                </select>
+
+                <div id="campos-troca" class="campos-troca" hidden>
+
+                    <h3>Aparelho recebido na troca</h3>
+
+                    <p class="aviso-troca">
+                        O aparelho será cadastrado automaticamente
+                        no estoque de seminovos após confirmar a venda.
+                    </p>
+
+                    <label for="entrada-modelo">Modelo</label>
+
+                    <input type="text" id="entrada-modelo"
+                        placeholder="Ex.: iPhone 13 Pro Max">
+
+                    <label for="entrada-armazenamento">
+                        Armazenamento
+                    </label>
+
+                    <input type="text" id="entrada-armazenamento"
+                        placeholder="Ex.: 128GB">
+
+                    <label for="entrada-cor">Cor</label>
+
+                    <input type="text" id="entrada-cor"
+                        placeholder="Ex.: Azul">
+
+                    <label for="entrada-imei">IMEI</label>
+
+                    <input type="text" id="entrada-imei"
+                        inputmode="numeric"
+                        maxlength="15"
+                        pattern="[0-9]{15}"
+                        autocomplete="off"
+                        placeholder="15 números">
+
+                    <label for="entrada-bateria">
+                        Saúde da bateria (%)
+                    </label>
+
+                    <input type="number" id="entrada-bateria"
+                        min="0" max="100" step="1"
+                        placeholder="Ex.: 85">
+
+                    <label for="entrada-pecas">Peças</label>
+
+                    <input type="text" id="entrada-pecas"
+                        placeholder="Ex.: Originais, tela trocada...">
+
+                    <label for="entrada-observacoes">
+                        Observações do aparelho
+                    </label>
+
+                    <textarea id="entrada-observacoes" rows="3"
+                        placeholder="Estado de conservação, detalhes..."></textarea>
+
+                    <label for="valor-entrada">
+                        Valor de avaliação da entrada (R$)
+                    </label>
+
+                    <input type="number" id="valor-entrada"
+                        min="0.01" step="0.01"
+                        placeholder="0,00">
+
+                    <p class="aviso-troca">
+                        Nome, telefone e CPF do cliente serão
+                        vinculados ao IMEI para consulta de procedência.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- RESUMO FINANCEIRO -->
+
+            <div class="resumo-financeiro-venda">
+
+                <div class="linha-resumo-venda">
+                    <span>Valor integral</span>
+                    <strong id="resumo-integral">R$ 0,00</strong>
+                </div>
+
+                <div class="linha-resumo-venda"
+                    id="linha-resumo-entrada" hidden>
+
+                    <span>Aparelho de entrada</span>
+                    <strong id="resumo-entrada">R$ 0,00</strong>
+
+                </div>
+
+                <div class="linha-resumo-venda"
+                    id="linha-resumo-sinal" hidden>
+
+                    <span>Sinal abatido</span>
+                    <strong id="resumo-sinal">R$ 0,00</strong>
+
+                </div>
+
+                <div class="linha-resumo-venda"
+                    id="linha-resumo-devolucao" hidden>
+
+                    <span>Sinal a devolver</span>
+                    <strong id="resumo-devolucao">R$ 0,00</strong>
+
+                </div>
+
+                <hr>
+
+                <div class="linha-resumo-venda restante-venda">
+
+                    <span>Valor a cobrar</span>
+
+                    <strong id="valor-a-cobrar">R$ 0,00</strong>
+
+                </div>
+
+            </div>
+
+            <!-- PAGAMENTO -->
 
             <label for="pagamento">Forma de pagamento</label>
 
             <select id="pagamento" required>
+
                 <option value="">Selecione</option>
                 <option value="Pix">Pix</option>
                 <option value="Dinheiro">Dinheiro</option>
                 <option value="Crédito">Cartão de crédito</option>
                 <option value="Débito">Cartão de débito</option>
                 <option value="Misto">Pagamento misto</option>
+
             </select>
 
             <div id="campos-misto" hidden>
 
                 <label for="misto-pix">Valor em Pix</label>
+
                 <input type="number" id="misto-pix"
-                       min="0" step="0.01" value="0">
+                    min="0" step="0.01" value="0">
 
                 <label for="misto-dinheiro">Valor em dinheiro</label>
+
                 <input type="number" id="misto-dinheiro"
-                       min="0" step="0.01" value="0">
+                    min="0" step="0.01" value="0">
 
                 <label for="misto-credito">Valor em crédito</label>
+
                 <input type="number" id="misto-credito"
-                       min="0" step="0.01" value="0">
+                    min="0" step="0.01" value="0">
 
                 <label for="misto-debito">Valor em débito</label>
+
                 <input type="number" id="misto-debito"
-                       min="0" step="0.01" value="0">
+                    min="0" step="0.01" value="0">
 
             </div>
 
             <label for="observacao-venda">Observações</label>
+
             <textarea id="observacao-venda" rows="2"
-                      placeholder="Opcional"></textarea>
+                placeholder="Opcional"></textarea>
 
             <div class="total-venda">
+
                 <span>Total da venda</span>
+
                 <strong id="preview-total">R$ 0,00</strong>
+
             </div>
 
             <button type="submit">Confirmar venda</button>
@@ -217,8 +461,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
     <script src="js/protecao.js"></script>
-
     <script src="js/vendas.js"></script>
-
+    <script src="js/menu.js"></script>
+    
 </body>
+
 </html>

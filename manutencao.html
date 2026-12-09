@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real Apple | Manutenções</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="assets/logo.png">
+
+    <style>
+        .manutencao-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .manutencao-em_aberto {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .manutencao-em_manutencao {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .manutencao-pronto {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .manutencao-entregue {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .manutencao-cancelado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .manutencao-acoes {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .manutencao-acoes button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        #modal-manutencao {
+            width: min(550px, 92vw);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        #form-manutencao {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #form-manutencao input,
+        #form-manutencao select,
+        #form-manutencao textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        #form-manutencao textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .manutencao-botoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .manutencao-botoes button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #salvar-manutencao {
+            background: #171717;
+            color: white;
+        }
+
+        #cancelar-manutencao {
+            background: #e5e7eb;
+            color: #333;
+        }
+    </style>
+
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <img src="assets/logo.png"
+             alt="Real Apple"
+             class="sidebar-logo">
+
+        <p class="menu-title">GERENCIAMENTO</p>
+
+        <nav>
+            <a href="dashboard.html">Visão geral</a>
+            <a href="estoque.html">Estoque</a>
+            <a href="vendas.html">Vendas diárias</a>
+            <a href="historico.html">Histórico de vendas</a>
+            <a href="manutencao.html" class="active">Manutenções</a>
+            <a href="configuracoes.html">Configurações</a>
+        </nav>
+
+        <a href="index.html" class="logout">
+            Sair do sistema
+        </a>
+
+    </aside>
+
+    <main class="dashboard-content">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Manutenções</h1>
+
+                <p>
+                    Gerencie os aparelhos recebidos
+                    para manutenção na loja.
+                </p>
+            </div>
+
+            <button id="nova-manutencao"
+                    class="btn-exportar"
+                    disabled>
+                + Nova manutenção
+            </button>
+
+        </header>
+
+        <section class="dashboard-cards">
+
+            <div class="stat-card">
+                <p>Em aberto</p>
+                <h2 id="total-aberto">0</h2>
+                <span>Aguardando atendimento</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Em manutenção</p>
+                <h2 id="total-manutencao">0</h2>
+                <span>Serviços em andamento</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Prontos</p>
+                <h2 id="total-pronto">0</h2>
+                <span>Aguardando retirada</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Entregues</p>
+                <h2 id="total-entregue">0</h2>
+                <span>Serviços finalizados</span>
+            </div>
+
+        </section>
+
+        <section class="filtros-panel">
+
+            <h2>Pesquisar manutenções</h2>
+
+            <div class="filtros-grid">
+
+                <div>
+
+                    <label for="pesquisa-manutencao">
+                        Pesquisar
+                    </label>
+
+                    <input type="search"
+                           id="pesquisa-manutencao"
+                           placeholder="Cliente, aparelho, telefone ou IMEI">
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-status">
+                        Status
+                    </label>
+
+                    <select id="filtro-status">
+
+                        <option value="">Todos</option>
+
+                        <option value="em_aberto">
+                            Em aberto
+                        </option>
+
+                        <option value="em_manutencao">
+                            Em manutenção
+                        </option>
+
+                        <option value="pronto">
+                            Pronto
+                        </option>
+
+                        <option value="entregue">
+                            Entregue
+                        </option>
+
+                        <option value="cancelado">
+                            Cancelado
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Manutenções cadastradas</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Entrada</th>
+                            <th>Cliente</th>
+                            <th>Telefone</th>
+                            <th>Aparelho</th>
+                            <th>IMEI</th>
+                            <th>Problema / Serviço</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Observações</th>
+                            <th>Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="manutencao-body">
+
+                        <tr>
+                            <td colspan="10">
+                                Carregando...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="modal-manutencao" class="modal">
+
+        <div class="modal-header">
+
+            <h2 id="titulo-manutencao">
+                Nova manutenção
+            </h2>
+
+            <button type="button"
+                    id="fechar-manutencao"
+                    class="btn-fechar"
+                    aria-label="Fechar">
+                ×
+            </button>
+
+        </div>
+
+        <form id="form-manutencao">
+
+            <label for="nome-cliente">
+                Nome do cliente *
+            </label>
+
+            <input type="text"
+                   id="nome-cliente"
+                   maxlength="150"
+                   required>
+
+            <label for="telefone-cliente">
+                Telefone
+            </label>
+
+            <input type="tel"
+                   id="telefone-cliente"
+                   maxlength="30"
+                   placeholder="(00) 00000-0000">
+
+            <label for="aparelho">
+                Aparelho *
+            </label>
+
+            <input type="text"
+                   id="aparelho"
+                   maxlength="150"
+                   placeholder="Ex.: iPhone 13 Pro Max"
+                   required>
+
+            <label for="imei">
+                IMEI
+            </label>
+
+            <input type="text"
+                   id="imei"
+                   inputmode="numeric"
+                   maxlength="15"
+                   pattern="[0-9]{15}"
+                   placeholder="15 números">
+
+            <label for="problema">
+                Problema / Serviço necessário *
+            </label>
+
+            <textarea id="problema"
+                      maxlength="2000"
+                      placeholder="Descreva o problema do aparelho..."
+                      required></textarea>
+
+            <label for="valor">
+                Valor do serviço (R$)
+            </label>
+
+            <input type="number"
+                   id="valor"
+                   min="0"
+                   max="9999999999.99"
+                   step="0.01"
+                   value="0">
+
+            <label for="status">
+                Status
+            </label>
+
+            <select id="status">
+
+                <option value="em_aberto">
+                    Em aberto
+                </option>
+
+                <option value="em_manutencao">
+                    Em manutenção
+                </option>
+
+                <option value="pronto">
+                    Pronto
+                </option>
+
+                <option value="entregue">
+                    Entregue
+                </option>
+
+                <option value="cancelado">
+                    Cancelado
+                </option>
+
+            </select>
+
+            <label for="observacoes">
+                Observações
+            </label>
+
+            <textarea id="observacoes"
+                      maxlength="2000"
+                      placeholder="Informações adicionais..."></textarea>
+
+            <div class="manutencao-botoes">
+
+                <button type="button"
+                        id="cancelar-manutencao">
+                    Fechar
+                </button>
+
+                <button type="submit"
+                        id="salvar-manutencao">
+                    Salvar manutenção
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="js/supabase.js"></script>
+    <script src="js/protecao.js"></script>
+    <script src="js/manutencao.js"></script>
+    <script src="js/menu.js"></script>
+    
+</body>
+
+</html>

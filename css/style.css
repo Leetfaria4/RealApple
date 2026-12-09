@@ -847,3 +847,561 @@ textarea:focus {
     color: #b28a39;
     font-weight: 600;
 }
+
+/* BOTÃO DE RESERVA */
+
+.acoes-estoque .btn-reservar {
+    width: auto;
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    background: #e0e7ff;
+    color: #3730a3;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.acoes-estoque .btn-reservar:hover {
+    background: #c7d2fe;
+}
+
+/* STATUS RESERVADO */
+
+.status-reservado {
+    background: #fff3cd;
+    color: #92600a;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* BOTÕES DA JANELA DE RESERVA */
+
+#modal-reserva .reserva-botoes {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    align-items: center;
+}
+
+#modal-reserva .reserva-botoes button {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#modal-reserva #cancelar-modal-reserva {
+    flex: 1;
+    background: #f3f4f6;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+#modal-reserva #cancelar-modal-reserva:hover {
+    background: #e5e7eb;
+}
+
+#modal-reserva #confirmar-reserva {
+    flex: 2;
+    background: #171717;
+    color: #fff;
+    border: 1px solid #171717;
+}
+
+#modal-reserva #confirmar-reserva:hover {
+    background: #333;
+}
+
+/* DETALHES DA RESERVA */
+
+.detalhes-reserva {
+    padding: 16px;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin: 16px 0;
+}
+
+.detalhes-reserva p {
+    margin: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.detalhes-reserva p:nth-child(odd) {
+    color: #777;
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+.detalhes-reserva p:first-child {
+    margin-top: 0;
+}
+
+.detalhes-reserva p:nth-child(even) {
+    color: #171717;
+    margin-top: 5px;
+}
+
+#detalhe-sinal {
+    color: #15803d;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* FINALIZAÇÃO DE VENDA RESERVADA */
+
+.resumo-reserva-venda {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.resumo-reserva-venda h3 {
+    font-size: 15px;
+    color: #92400e;
+    margin: 0 0 12px;
+}
+
+.resumo-reserva-venda p {
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+#sinal-recebido {
+    color: #92400e;
+}
+
+#valor-restante-reserva {
+    font-size: 24px;
+    font-weight: 700;
+    color: #15803d;
+}
+
+#tratamento-sinal {
+    width: 100%;
+    margin-top: 6px;
+}
+
+#aviso-devolucao-sinal {
+    color: #b45309;
+    font-size: 12px;
+}
+
+#campo-reserva[hidden],
+#aviso-devolucao-sinal[hidden] {
+    display: none !important;
+}
+
+/* ==================================
+   VENDA COM TROCA
+================================== */
+
+#campo-troca[hidden],
+#campos-troca[hidden],
+#campo-reserva[hidden],
+#campos-misto[hidden],
+#campo-aparelho[hidden],
+#campo-produto[hidden],
+#aviso-devolucao-sinal[hidden],
+.linha-resumo-venda[hidden] {
+    display: none !important;
+}
+
+.campos-troca {
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 15px 0;
+    color: #1e293b;
+}
+
+.campos-troca h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #1e293b;
+}
+
+.campos-troca label {
+    color: #334155;
+}
+
+.campos-troca input,
+.campos-troca textarea,
+.campos-troca select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.aviso-troca {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+    margin: 10px 0 16px;
+}
+
+.resumo-financeiro-venda {
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 20px 0;
+    color: #1e293b;
+}
+
+.linha-resumo-venda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+.linha-resumo-venda strong {
+    text-align: right;
+}
+
+.resumo-financeiro-venda hr {
+    border: none;
+    border-top: 1px solid #dbe2ea;
+    margin: 16px 0;
+}
+
+#resumo-entrada,
+#resumo-sinal {
+    color: #15803d;
+}
+
+#resumo-devolucao {
+    color: #b45309;
+}
+
+.restante-venda {
+    font-weight: 600;
+}
+
+.restante-venda strong {
+    font-size: 21px;
+    color: #15803d;
+}
+
+#modal-venda {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+
+    .campos-troca {
+        padding: 12px;
+    }
+
+    .resumo-financeiro-venda {
+        padding: 12px;
+    }
+
+    .restante-venda strong {
+        font-size: 18px;
+    }
+
+}
+
+/* ==================================
+   HISTÓRICO MENSAL
+================================== */
+
+.seletor-periodo {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.seletor-periodo > div {
+    flex: 1;
+    min-width: 140px;
+}
+
+.seletor-periodo label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.seletor-periodo select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+#mes-atual {
+    min-height: 42px;
+    padding: 10px 20px;
+    background: #1e293b;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#mes-atual:hover {
+    background: #334155;
+}
+
+#titulo-periodo {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 20px 0;
+}
+
+@media (max-width: 600px) {
+
+    .seletor-periodo {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .seletor-periodo > div {
+        min-width: 100px;
+    }
+
+    #mes-atual {
+        width: 100%;
+    }
+
+}
+
+/* ==================================
+   MENU RESPONSIVO REAL APPLE
+================================== */
+
+.mobile-header,
+.menu-overlay {
+    display: none;
+}
+
+/* MENU NO CELULAR */
+
+@media (max-width: 700px) {
+
+    .menu-pronto .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 72px;
+        padding: 12px 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #e8e8e8;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+        z-index: 1002;
+    }
+
+    .mobile-logo {
+        width: 135px;
+        max-width: 65%;
+        max-height: 48px;
+        object-fit: contain;
+    }
+
+    /* BOTÃO HAMBÚRGUER */
+
+    .menu-hamburguer {
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: #141414;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .menu-hamburguer:hover {
+        background: #333333;
+    }
+
+    .menu-hamburguer span {
+        display: block;
+        width: 22px;
+        height: 2px;
+        background: #ffffff;
+        border-radius: 4px;
+        transition: transform 0.25s ease,
+                    opacity 0.25s ease;
+    }
+
+    /* TRANSFORMAR HAMBÚRGUER EM X */
+
+    .menu-hamburguer.ativo span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-hamburguer.ativo span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .menu-hamburguer.ativo span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* MENU DESLIZANTE */
+
+    .menu-pronto .sidebar {
+        position: fixed;
+        top: 72px;
+        left: 0;
+        width: 280px;
+        max-width: 85vw;
+        height: calc(100vh - 72px);
+        height: calc(100dvh - 72px);
+        padding: 24px 18px;
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        background: #ffffff;
+        border-right: 1px solid #eeeeee;
+        box-shadow: 8px 0 35px rgba(0, 0, 0, 0.08);
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 0.28s ease,
+                    visibility 0.28s;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        z-index: 1001;
+    }
+
+    .menu-pronto .sidebar.menu-aberto {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .menu-pronto .sidebar-logo {
+        display: none;
+    }
+
+    .menu-pronto .menu-title {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: #999999;
+        margin: 8px 12px 20px;
+    }
+
+    .menu-pronto .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: visible;
+    }
+
+    .menu-pronto .sidebar nav a {
+        display: block;
+        padding: 15px 14px;
+        font-size: 14px;
+        border-radius: 9px;
+        white-space: normal;
+    }
+
+    .menu-pronto .sidebar nav a.active {
+        background: #141414;
+        color: #ffffff;
+        border-left: 4px solid #c49a43;
+        padding-left: 10px;
+    }
+
+    .menu-pronto .sidebar .logout {
+        margin-top: auto;
+        padding: 15px;
+        color: #b94040;
+        background: #fff1f1;
+        text-align: center;
+    }
+
+    /* FUNDO ESCURO */
+
+    .menu-overlay {
+        display: block;
+        position: fixed;
+        inset: 72px 0 0;
+        background: rgba(0, 0, 0, 0.40);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.28s ease,
+                    visibility 0.28s;
+        z-index: 1000;
+    }
+
+    .menu-overlay.ativo {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    body.menu-mobile-aberto {
+        overflow: hidden;
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+
+    .menu-pronto .dashboard-content {
+        margin-left: 0;
+        padding: 20px 16px;
+        min-width: 0;
+    }
+
+    .dashboard-header h1 {
+        font-size: 25px;
+    }
+
+    .dashboard-header p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .recent-sales,
+    .quick-actions {
+        padding: 16px;
+        margin-top: 18px;
+    }
+
+}
+
+/* ACESSIBILIDADE DAS ANIMAÇÕES */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sidebar,
+    .menu-overlay,
+    .menu-hamburguer span {
+        transition: none !important;
+    }
+
+}

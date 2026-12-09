@@ -13,13 +13,11 @@ let erroEstoque = "";
 // CONSULTAR ESTOQUE ONLINE
 
 async function carregarEstoque() {
-
     try {
-
         const { data, error } = await db
             .from("estoque")
             .select("*")
-            .eq("status", "disponivel")
+            .in("status", ["disponivel", "reservado"])
             .order("criado_em", { ascending: false });
 
         if (error) throw error;
@@ -28,24 +26,17 @@ async function carregarEstoque() {
         erroEstoque = "";
 
     } catch (error) {
-
         console.error(error);
-
-        erroEstoque =
-            "Não foi possível carregar o estoque.";
-
+        erroEstoque = "Não foi possível carregar o estoque.";
     }
 
     renderizarEstoque();
-
 }
 
 // CAMPOS DOS SEMINOVOS
 
 function atualizarCampos() {
-
     camposSeminovo.hidden = tipo.value !== "seminovo";
-
 }
 
 tipo.addEventListener("change", atualizarCampos);
@@ -59,7 +50,6 @@ document.getElementById("abrir-cadastro")
 
         form.reset();
         editandoId = null;
-
         tipo.value = categoriaAtual;
 
         document.getElementById("modal-titulo")
@@ -69,22 +59,16 @@ document.getElementById("abrir-cadastro")
             .textContent = "Cadastrar aparelho";
 
         atualizarCampos();
-
         modal.showModal();
-
     });
 
 document.getElementById("fechar-cadastro")
     .addEventListener("click", () => {
-
         if (!salvando) modal.close();
-
     });
 
 modal.addEventListener("cancel", event => {
-
     if (salvando) event.preventDefault();
-
 });
 
 // ABAS LACRADOS E SEMINOVOS
@@ -102,9 +86,7 @@ document.querySelectorAll(".tab").forEach(tab => {
         tab.classList.add("active");
 
         renderizarEstoque();
-
     });
-
 });
 
 // CADASTRAR OU EDITAR APARELHO
@@ -140,14 +122,11 @@ form.addEventListener("submit", async event => {
             ? document.getElementById("pecas").value.trim() || null
             : null,
 
-        imei: seminovo
-            ? imei || null
-            : null,
+        imei: imei || null,
 
         observacoes: seminovo
             ? document.getElementById("observacoes").value.trim() || null
             : null
-
     };
 
     if (!aparelho.modelo || !aparelho.cor ||
@@ -155,24 +134,21 @@ form.addEventListener("submit", async event => {
 
         alert("Preencha os campos obrigatórios.");
         return;
-
     }
 
-    if (seminovo && imei && !/^\d{15}$/.test(imei)) {
+    if (imei && !/^\d{15}$/.test(imei)) {
 
         alert("O IMEI deve conter exatamente 15 números.");
         return;
-
     }
 
     if (aparelho.bateria !== null &&
         (!Number.isInteger(aparelho.bateria) ||
-        aparelho.bateria < 0 ||
-        aparelho.bateria > 100)) {
+            aparelho.bateria < 0 ||
+            aparelho.bateria > 100)) {
 
         alert("Informe uma porcentagem de bateria válida.");
         return;
-
     }
 
     const botao = document.getElementById("salvar-aparelho");
@@ -202,7 +178,6 @@ form.addEventListener("submit", async event => {
                 .insert(aparelho)
                 .select("id")
                 .single();
-
         }
 
         if (resultado.error) throw resultado.error;
@@ -215,15 +190,11 @@ form.addEventListener("submit", async event => {
                 "active",
                 tab.dataset.tipo === categoriaAtual
             );
-
         });
 
         modal.close();
-
         form.reset();
-
         pesquisa.value = "";
-
         editandoId = null;
 
         await carregarEstoque();
@@ -242,7 +213,6 @@ form.addEventListener("submit", async event => {
                 "Não foi possível salvar o aparelho. " +
                 "Verifique a conexão e tente novamente."
             );
-
         }
 
     } finally {
@@ -253,9 +223,7 @@ form.addEventListener("submit", async event => {
         botao.textContent = editandoId
             ? "Salvar alterações"
             : "Cadastrar aparelho";
-
     }
-
 });
 
 // EDITAR APARELHO
@@ -288,7 +256,6 @@ function editarAparelho(id) {
         const elemento = document.getElementById(campo);
 
         elemento.value = aparelho[campo] ?? "";
-
     });
 
     document.getElementById("modal-titulo")
@@ -300,7 +267,6 @@ function editarAparelho(id) {
     atualizarCampos();
 
     modal.showModal();
-
 }
 
 // RENDERIZAR TABELA
@@ -323,8 +289,7 @@ function renderizarEstoque() {
         ].join(" ").toLowerCase();
 
         return item.tipo === categoriaAtual &&
-               texto.includes(termo);
-
+            texto.includes(termo);
     });
 
     const colunas = [
@@ -338,13 +303,11 @@ function renderizarEstoque() {
         colunas.push(
             "Bateria",
             "Peças trocadas",
-            "IMEI",
             "Observações"
         );
-
     }
 
-    colunas.push("Status", "Ações");
+    colunas.push("IMEI", "Status", "Ações");
 
     head.replaceChildren();
     body.replaceChildren();
@@ -358,7 +321,6 @@ function renderizarEstoque() {
         th.textContent = coluna;
 
         linhaHead.appendChild(th);
-
     });
 
     if (erroEstoque || filtrados.length === 0) {
@@ -373,7 +335,6 @@ function renderizarEstoque() {
             "Nenhum aparelho encontrado.";
 
         return;
-
     }
 
     filtrados.forEach(aparelho => {
@@ -396,24 +357,26 @@ function renderizarEstoque() {
 
                 aparelho.pecas || "—",
 
-                aparelho.imei || "—",
-
                 aparelho.observacoes || "—"
-
             );
-
         }
+
+        valores.push(aparelho.imei || "—");
 
         valores.forEach(valor => {
 
             linha.insertCell().textContent = valor;
-
         });
 
         const status = document.createElement("span");
 
-        status.className = "status-disponivel";
-        status.textContent = "Disponível";
+        status.className = aparelho.status === "reservado"
+            ? "status-reservado"
+            : "status-disponivel";
+
+        status.textContent = aparelho.status === "reservado"
+            ? "Reservado"
+            : "Disponível";
 
         linha.insertCell().appendChild(status);
 
@@ -429,7 +392,6 @@ function renderizarEstoque() {
         editar.addEventListener("click", () => {
 
             editarAparelho(aparelho.id);
-
         });
 
         const vender = document.createElement("button");
@@ -439,16 +401,87 @@ function renderizarEstoque() {
 
         vender.addEventListener("click", () => {
 
-        window.location.href =
-        "vendas.html?aparelho=" +
-        encodeURIComponent(aparelho.id);
-
+            window.location.href =
+                "vendas.html?aparelho=" +
+                encodeURIComponent(aparelho.id);
         });
-        
-        acoes.append(editar, vender);
 
+        const reservar = document.createElement("button");
+
+        reservar.className = "btn-reservar";
+
+        if (aparelho.status === "reservado") {
+
+            reservar.textContent = "Cancelar reserva";
+
+            reservar.addEventListener("click", () => {
+                cancelarReserva(aparelho.id);
+            });
+
+            const verReserva = document.createElement("button");
+
+            verReserva.className = "btn-reservar";
+            verReserva.textContent = "Ver reserva";
+
+            verReserva.addEventListener("click", () => {
+
+                document.getElementById("detalhe-aparelho").textContent =
+                    aparelho.modelo + " - " +
+                    aparelho.armazenamento + " - " +
+                    aparelho.cor;
+
+                document.getElementById("detalhe-nome").textContent =
+                    aparelho.reserva_nome || "—";
+
+                document.getElementById("detalhe-telefone").textContent =
+                    aparelho.reserva_telefone || "—";
+
+                document.getElementById("detalhe-data").textContent =
+                    aparelho.reserva_data
+                        ? new Date(aparelho.reserva_data)
+                            .toLocaleString("pt-BR")
+                        : "—";
+
+                document.getElementById("detalhe-sinal").textContent =
+                    Number(aparelho.reserva_sinal || 0)
+                        .toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL"
+                        });
+
+                document.getElementById("detalhe-observacoes").textContent =
+                    aparelho.reserva_observacoes || "Nenhuma observação.";
+
+                document.getElementById("modal-detalhes-reserva")
+                    .showModal();
+
+            });
+
+            const finalizarVenda = document.createElement("button");
+
+            finalizarVenda.className = "btn-vender";
+            finalizarVenda.textContent = "Finalizar venda";
+
+            finalizarVenda.addEventListener("click", () => {
+                window.location.href =
+                    "vendas.html?aparelho=" +
+                    encodeURIComponent(aparelho.id) +
+                    "&reserva=true";
+            });
+
+            acoes.append(verReserva, finalizarVenda, reservar);
+
+        } else {
+
+            reservar.textContent = "Reservar";
+
+            reservar.addEventListener("click", () => {
+                reservarAparelho(aparelho.id);
+            });
+
+            acoes.append(editar, vender, reservar);
+        }
     });
-
 }
 
 // PESQUISA
@@ -476,7 +509,162 @@ async function iniciarEstoque() {
     // Atualizar estoque a cada 30 segundos
 
     setInterval(carregarEstoque, 30000);
-
 }
 
 iniciarEstoque();
+
+// RESERVAR APARELHO
+
+const modalReserva = document.getElementById("modal-reserva");
+const formReserva = document.getElementById("form-reserva");
+const botaoConfirmarReserva = document.getElementById("confirmar-reserva");
+
+let aparelhoReservaId = null;
+let salvandoReserva = false;
+
+function reservarAparelho(id) {
+
+    if (salvandoReserva) return;
+
+    aparelhoReservaId = id;
+
+    formReserva.reset();
+
+    document.getElementById("reserva-sinal").value = "0";
+
+    modalReserva.showModal();
+}
+
+// FECHAR JANELA DE RESERVA
+
+function fecharModalReserva() {
+
+    if (salvandoReserva) return;
+
+    modalReserva.close();
+
+    formReserva.reset();
+
+    aparelhoReservaId = null;
+}
+
+document.getElementById("fechar-reserva")
+    .addEventListener("click", fecharModalReserva);
+
+document.getElementById("cancelar-modal-reserva")
+    .addEventListener("click", fecharModalReserva);
+
+modalReserva.addEventListener("cancel", event => {
+
+    event.preventDefault();
+
+    fecharModalReserva();
+});
+
+// CONFIRMAR RESERVA
+
+formReserva.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (salvandoReserva || !aparelhoReservaId) return;
+
+    const nome = document.getElementById("reserva-nome").value.trim();
+
+    const telefone = document.getElementById("reserva-telefone").value.trim();
+
+    const sinal = Number(
+        document.getElementById("reserva-sinal").value
+    );
+
+    const observacoes = document.getElementById("reserva-observacoes").value.trim();
+
+    if (!nome) {
+
+        alert("Informe o nome do cliente.");
+
+        return;
+    }
+
+    if (!Number.isFinite(sinal) || sinal < 0) {
+
+        alert("Informe um valor de sinal válido.");
+
+        return;
+    }
+
+    salvandoReserva = true;
+
+    botaoConfirmarReserva.disabled = true;
+
+    botaoConfirmarReserva.textContent = "Reservando...";
+
+    try {
+
+        const { error } = await db.rpc("reservar_aparelho", {
+
+            p_aparelho_id: aparelhoReservaId,
+
+            p_nome: nome,
+
+            p_telefone: telefone || null,
+
+            p_sinal: sinal,
+
+            p_observacoes: observacoes || null
+        });
+
+        if (error) throw error;
+
+        modalReserva.close();
+
+        formReserva.reset();
+
+        aparelhoReservaId = null;
+
+        await carregarEstoque();
+
+        alert("Aparelho reservado com sucesso!");
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Erro ao reservar: " + error.message);
+
+    } finally {
+
+        salvandoReserva = false;
+
+        botaoConfirmarReserva.disabled = false;
+
+        botaoConfirmarReserva.textContent = "Confirmar reserva";
+    }
+});
+// CANCELAR RESERVA
+
+async function cancelarReserva(id) {
+
+    if (!confirm("Deseja realmente cancelar esta reserva?")) {
+        return;
+    }
+
+    try {
+
+        const { error } = await db.rpc("cancelar_reserva", {
+            p_aparelho_id: id
+        });
+
+        if (error) throw error;
+
+        alert("Reserva cancelada com sucesso!");
+
+        await carregarEstoque();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Erro ao cancelar: " + error.message);
+    }
+}

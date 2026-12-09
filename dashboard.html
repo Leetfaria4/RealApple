@@ -1,19 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Real Apple | Painel</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="assets/logo.png">
 </head>
+
 <body class="dashboard-page">
 
     <aside class="sidebar">
 
-        <img src="assets/logo.png" 
-             alt="Real Apple" class="sidebar-logo">
+        <img src="assets/logo.png"
+             alt="Real Apple"
+             class="sidebar-logo">
 
         <p class="menu-title">GERENCIAMENTO</p>
 
@@ -22,22 +26,27 @@
             <a href="estoque.html">Estoque</a>
             <a href="vendas.html">Vendas diárias</a>
             <a href="historico.html">Histórico de vendas</a>
+            <a href="manutencao.html">Manutenções</a>
             <a href="configuracoes.html">Configurações</a>
         </nav>
 
-        <a href="index.html" class="logout">Sair do sistema</a>
+        <a href="index.html" class="logout">
+            Sair do sistema
+        </a>
 
     </aside>
 
     <main class="dashboard-content">
 
         <header class="dashboard-header">
+
             <div>
                 <h1>Visão geral</h1>
                 <p>Acompanhe o gerenciamento da loja.</p>
             </div>
 
             <span id="data-atual"></span>
+
         </header>
 
         <section class="dashboard-cards">
@@ -63,7 +72,31 @@
             <div class="stat-card">
                 <p>Faturamento de hoje</p>
                 <h2 id="faturamento">R$ 0,00</h2>
-                <span>Total vendido</span>
+                <span>Valor integral das vendas</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Aparelhos reservados</p>
+                <h2 id="total-reservados">0</h2>
+                <span>Aguardando finalização</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Sinais em reservas ativas</p>
+                <h2 id="total-sinais">R$ 0,00</h2>
+                <span>Valores vinculados às reservas</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Manutenções pendentes</p>
+                <h2 id="total-manutencoes">0</h2>
+                <span>Em aberto ou em andamento</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Manutenções prontas</p>
+                <h2 id="total-prontas">0</h2>
+                <span>Aguardando retirada</span>
             </div>
 
         </section>
@@ -73,6 +106,7 @@
             <h2>Acesso rápido</h2>
 
             <div class="action-buttons">
+
                 <a href="estoque.html" class="action-button">
                     + Cadastrar aparelho
                 </a>
@@ -80,7 +114,68 @@
                 <a href="vendas.html" class="action-button gold">
                     + Registrar venda
                 </a>
+
+                <a href="estoque.html" class="action-button">
+                    Gerenciar reservas
+                </a>
+
+                <a href="manutencao.html" class="action-button">
+                    + Nova manutenção
+                </a>
+
             </div>
+
+        </section>
+
+        <section class="recent-sales">
+
+            <h2>Resumo financeiro de hoje</h2>
+
+            <div class="resumo-pagamentos">
+
+                <div class="pagamento-card">
+                    <p>Pix</p>
+                    <strong id="total-pix">R$ 0,00</strong>
+                </div>
+
+                <div class="pagamento-card">
+                    <p>Dinheiro</p>
+                    <strong id="total-dinheiro">R$ 0,00</strong>
+                </div>
+
+                <div class="pagamento-card">
+                    <p>Crédito</p>
+                    <strong id="total-credito">R$ 0,00</strong>
+                </div>
+
+                <div class="pagamento-card">
+                    <p>Débito</p>
+                    <strong id="total-debito">R$ 0,00</strong>
+                </div>
+
+                <div class="pagamento-card">
+                    <p>Sinais abatidos</p>
+                    <strong id="sinais-abatidos">R$ 0,00</strong>
+                </div>
+
+                <div class="pagamento-card">
+                    <p>Sinais devolvidos</p>
+                    <strong id="sinais-devolvidos">R$ 0,00</strong>
+                </div>
+
+                <div class="pagamento-card">
+                    <p>Pago na finalização</p>
+                    <strong id="total-finalizacao">R$ 0,00</strong>
+                </div>
+
+            </div>
+
+            <p style="font-size: 12px; color: #777; margin-top: 15px;">
+                Os valores representam os pagamentos registrados
+                nas vendas finalizadas hoje. Os sinais são
+                apresentados separadamente. Este resumo não
+                representa o fluxo completo de caixa.
+            </p>
 
         </section>
 
@@ -89,19 +184,26 @@
             <h2>Últimas vendas</h2>
 
             <div class="table-container">
+
                 <table>
-                   <thead>
-                <tr>
-                    <th>Produto</th>
-                    <th>Vendedor</th>
-                    <th>Pagamento</th>
-                    <th>Valor</th>
-                    <th>Data</th>
-                </tr>
+
+                    <thead>
+
+                        <tr>
+                            <th>Produto</th>
+                            <th>Vendedor</th>
+                            <th>Cliente</th>
+                            <th>Pagamento</th>
+                            <th>Valor total</th>
+                            <th>Data</th>
+                        </tr>
+
                     </thead>
 
                     <tbody id="lista-vendas"></tbody>
+
                 </table>
+
             </div>
 
         </section>
@@ -111,8 +213,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
     <script src="js/protecao.js"></script>
-
     <script src="js/dashboard.js"></script>
-
+    <script src="js/menu.js"></script>
 </body>
+
 </html>

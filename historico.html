@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,8 +15,7 @@
 
     <aside class="sidebar">
 
-        <img src="assets/logo.png"
-             alt="Real Apple" class="sidebar-logo">
+        <img src="assets/logo.png" alt="Real Apple" class="sidebar-logo">
 
         <p class="menu-title">GERENCIAMENTO</p>
 
@@ -24,6 +24,7 @@
             <a href="estoque.html">Estoque</a>
             <a href="vendas.html">Vendas diárias</a>
             <a href="historico.html" class="active">Histórico de vendas</a>
+            <a href="manutencao.html">Manutenção</a>
             <a href="configuracoes.html">Configurações</a>
         </nav>
 
@@ -46,9 +47,94 @@
 
         </header>
 
+        <!-- CONSULTA DE PROCEDÊNCIA -->
+
+        <section class="filtros-panel">
+
+            <h2>Consulta de procedência</h2>
+
+            <p class="descricao-procedencia">
+                Consulte a origem dos aparelhos recebidos na troca,
+                inclusive aqueles que já foram revendidos.
+            </p>
+
+            <form id="form-procedencia">
+
+                <div class="filtros-grid">
+
+                    <div>
+
+                        <label for="procedencia-imei">
+                            IMEI do aparelho recebido
+                        </label>
+
+                        <input type="text" id="procedencia-imei" inputmode="numeric" maxlength="15" pattern="[0-9]{15}"
+                            autocomplete="off" placeholder="Digite os 15 números" required>
+
+                    </div>
+
+                </div>
+
+                <div class="filtros-acoes">
+
+                    <button type="submit" id="consultar-procedencia">
+                        Consultar procedência
+                    </button>
+
+                    <button type="button" id="limpar-procedencia" class="btn-limpar">
+                        Limpar consulta
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p id="mensagem-procedencia" class="mensagem-procedencia" role="status">
+            </p>
+
+            <div id="resultado-procedencia" hidden></div>
+
+        </section>
+
+        <!-- FILTROS DO HISTÓRICO -->
+
         <section class="filtros-panel">
 
             <h2>Filtrar vendas</h2>
+
+            <div class="seletor-periodo">
+
+                <div>
+                    <label for="mes-historico">Mês</label>
+
+                    <select id="mes-historico">
+                        <option value="1">Janeiro</option>
+                        <option value="2">Fevereiro</option>
+                        <option value="3">Março</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Maio</option>
+                        <option value="6">Junho</option>
+                        <option value="7">Julho</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="ano-historico">Ano</label>
+                    <select id="ano-historico"></select>
+                </div>
+
+                <button type="button" id="mes-atual">
+                    Mês atual
+                </button>
+
+            </div>
+
+            <h3 id="titulo-periodo"></h3>
 
             <div class="filtros-grid">
 
@@ -63,13 +149,17 @@
                 </div>
 
                 <div>
+
                     <label for="filtro-vendedor">Vendedor</label>
+
                     <select id="filtro-vendedor">
                         <option value="">Todos</option>
                     </select>
+
                 </div>
 
                 <div>
+
                     <label for="filtro-categoria">Categoria</label>
 
                     <select id="filtro-categoria">
@@ -80,9 +170,11 @@
                         <option value="servico">Serviços</option>
                         <option value="outros">Outros</option>
                     </select>
+
                 </div>
 
                 <div>
+
                     <label for="filtro-pagamento">Pagamento</label>
 
                     <select id="filtro-pagamento">
@@ -93,13 +185,58 @@
                         <option value="Débito">Débito</option>
                         <option value="Misto">Misto</option>
                     </select>
+
                 </div>
 
                 <div>
+
                     <label for="filtro-produto">Pesquisar produto</label>
 
-                    <input type="search" id="filtro-produto"
-                           placeholder="Ex.: iPhone, película...">
+                    <input type="search" id="filtro-produto" placeholder="Ex.: iPhone, película...">
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-cliente">Pesquisar cliente</label>
+
+                    <input type="search" id="filtro-cliente" placeholder="Nome, telefone ou CPF">
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-imei">
+                        IMEI do aparelho vendido
+                    </label>
+
+                    <input type="search" id="filtro-imei" placeholder="IMEI do aparelho vendido">
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-reserva">Reserva</label>
+
+                    <select id="filtro-reserva">
+                        <option value="">Todas</option>
+                        <option value="normal">Sem reserva</option>
+                        <option value="abatido">Sinal abatido</option>
+                        <option value="devolvido">Sinal devolvido</option>
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="filtro-troca">Aparelho de entrada</label>
+
+                    <select id="filtro-troca">
+                        <option value="">Todas as vendas</option>
+                        <option value="sim">Com troca</option>
+                        <option value="nao">Sem troca</option>
+                    </select>
+
                 </div>
 
             </div>
@@ -118,12 +255,14 @@
 
         </section>
 
+        <!-- INDICADORES -->
+
         <section class="dashboard-cards historico-cards">
 
             <div class="stat-card">
                 <p>Faturamento do período</p>
                 <h2 id="historico-total">R$ 0,00</h2>
-                <span>Total vendido</span>
+                <span>Valor integral das vendas</span>
             </div>
 
             <div class="stat-card">
@@ -144,17 +283,44 @@
                 <span>Valor médio por venda</span>
             </div>
 
+            <div class="stat-card">
+                <p>Vendas com troca</p>
+                <h2 id="historico-trocas">0</h2>
+                <span>Aparelhos recebidos</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Valor das entradas</p>
+                <h2 id="historico-entradas">R$ 0,00</h2>
+                <span>Valor de avaliação das trocas</span>
+            </div>
+
         </section>
+
+        <!-- RESUMO FINANCEIRO -->
 
         <section class="recent-sales">
 
             <h2>Resumo por pagamento</h2>
 
-            <div class="resumo-pagamentos"
-                 id="historico-pagamentos">
+            <div class="resumo-pagamentos" id="historico-pagamentos">
             </div>
 
+            <p style="font-size: 12px; color: #777; margin-top: 15px;">
+
+                Os pagamentos representam os valores registrados
+                na finalização das vendas.
+
+                Os aparelhos recebidos na troca e os sinais
+                são apresentados separadamente.
+
+                Este resumo não representa o fluxo completo de caixa.
+
+            </p>
+
         </section>
+
+        <!-- REGISTROS -->
 
         <section class="recent-sales">
 
@@ -165,17 +331,27 @@
                 <table>
 
                     <thead>
+
                         <tr>
                             <th>Data</th>
                             <th>Horário</th>
                             <th>Produto</th>
                             <th>Categoria</th>
+                            <th>IMEI</th>
                             <th>Vendedor</th>
                             <th>Qtd.</th>
                             <th>Pagamento</th>
-                            <th>Valor</th>
+                            <th>Valor total</th>
+                            <th>Valor da entrada</th>
+                            <th>Sinal</th>
+                            <th>Tratamento do sinal</th>
+                            <th>Pago na finalização</th>
                             <th>Observações</th>
+                            <th>Cliente</th>
+                            <th>Telefone</th>
+                            <th>CPF</th>
                         </tr>
+
                     </thead>
 
                     <tbody id="historico-body"></tbody>
@@ -191,8 +367,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
     <script src="js/protecao.js"></script>
-
     <script src="js/historico.js"></script>
-
+    <script src="js/menu.js"></script>
+    
 </body>
+
 </html>

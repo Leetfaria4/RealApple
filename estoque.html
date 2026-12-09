@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +9,12 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="assets/logo.png">
 </head>
+
 <body class="dashboard-page">
 
     <aside class="sidebar">
 
-        <img src="assets/logo.png"
-             alt="Real Apple" class="sidebar-logo">
+        <img src="assets/logo.png" alt="Real Apple" class="sidebar-logo">
 
         <p class="menu-title">GERENCIAMENTO</p>
 
@@ -54,8 +55,7 @@
                 </button>
             </div>
 
-            <input type="search" id="pesquisa"
-                   placeholder="Pesquisar modelo, cor ou armazenamento...">
+            <input type="search" id="pesquisa" placeholder="Pesquisar modelo, cor, armazenamento ou IMEI...">
 
             <div class="table-container">
                 <table>
@@ -68,12 +68,51 @@
 
     </main>
 
+    <!-- DETALHES DA RESERVA -->
+
+    <dialog id="modal-detalhes-reserva" class="modal">
+
+        <div class="modal-header">
+            <h2>Detalhes da reserva</h2>
+
+            <button type="button" class="btn-fechar" onclick="this.closest('dialog').close()">
+                ×
+            </button>
+        </div>
+
+        <div class="detalhes-reserva">
+
+            <p><strong>Aparelho</strong></p>
+            <p id="detalhe-aparelho"></p>
+
+            <p><strong>Cliente</strong></p>
+            <p id="detalhe-nome"></p>
+
+            <p><strong>Telefone</strong></p>
+            <p id="detalhe-telefone"></p>
+
+            <p><strong>Data da reserva</strong></p>
+            <p id="detalhe-data"></p>
+
+            <p><strong>Valor do sinal</strong></p>
+            <p id="detalhe-sinal"></p>
+
+            <p><strong>Observações</strong></p>
+            <p id="detalhe-observacoes"></p>
+
+        </div>
+
+        <button type="button" onclick="this.closest('dialog').close()">
+            Fechar
+        </button>
+
+    </dialog>
+
     <dialog id="modal-cadastro" class="modal">
 
         <div class="modal-header">
             <h2 id="modal-titulo">Cadastrar aparelho</h2>
-            <button type="button" class="btn-fechar"
-                    id="fechar-cadastro">×</button>
+            <button type="button" class="btn-fechar" id="fechar-cadastro">×</button>
         </div>
 
         <form id="form-estoque">
@@ -85,8 +124,7 @@
             </select>
 
             <label for="modelo">Modelo</label>
-            <input type="text" id="modelo"
-                   placeholder="Ex.: iPhone 17 Pro Max" required>
+            <input type="text" id="modelo" placeholder="Ex.: iPhone 17 Pro Max" required>
 
             <label for="armazenamento">Armazenamento</label>
             <select id="armazenamento" required>
@@ -100,26 +138,22 @@
             </select>
 
             <label for="cor">Cor</label>
-            <input type="text" id="cor"
-                   placeholder="Ex.: Branco" required>
+            <input type="text" id="cor" placeholder="Ex.: Branco" required>
+
+            <label for="imei">IMEI</label>
+            <input type="text" id="imei" inputmode="numeric" maxlength="15"
+                placeholder="Digite ou leia o IMEI (15 números)">
 
             <div id="campos-seminovo" hidden>
 
                 <label for="bateria">Saúde da bateria (%)</label>
-                <input type="number" id="bateria"
-                       min="0" max="100" placeholder="Ex.: 95">
+                <input type="number" id="bateria" min="0" max="100" placeholder="Ex.: 95">
 
                 <label for="pecas">Peças trocadas</label>
-                <textarea id="pecas" rows="3"
-                    placeholder="Descreva as peças trocadas, se houver."></textarea>
-
-                <label for="imei">IMEI</label>
-                <input type="text" id="imei"
-                       inputmode="numeric" maxlength="15">
+                <textarea id="pecas" rows="3" placeholder="Descreva as peças trocadas, se houver."></textarea>
 
                 <label for="observacoes">Observações</label>
-                <textarea id="observacoes" rows="3"
-                    placeholder="Estado de conservação, marcas de uso..."></textarea>
+                <textarea id="observacoes" rows="3" placeholder="Estado de conservação, marcas de uso..."></textarea>
 
             </div>
 
@@ -130,12 +164,68 @@
         </form>
 
     </dialog>
+    <!-- JANELA DE RESERVA -->
 
+    <dialog id="modal-reserva" class="modal">
+
+        <div class="modal-header">
+            <h2>Reservar aparelho</h2>
+
+            <button type="button" class="btn-fechar" id="fechar-reserva">
+                ×
+            </button>
+        </div>
+
+        <p style="color: #777; font-size: 13px; margin-bottom: 20px;">
+            Preencha os dados do cliente para reservar o aparelho.
+        </p>
+
+        <form id="form-reserva">
+
+            <label for="reserva-nome">
+                Nome completo do cliente
+            </label>
+
+            <input type="text" id="reserva-nome" placeholder="Digite o nome do cliente" required>
+
+            <label for="reserva-telefone">
+                Telefone
+            </label>
+
+            <input type="tel" id="reserva-telefone" placeholder="(00) 00000-0000" maxlength="15">
+
+            <label for="reserva-sinal">
+                Valor do sinal (R$)
+            </label>
+
+            <input type="number" id="reserva-sinal" min="0" step="0.01" value="0" required>
+
+            <label for="reserva-observacoes">
+                Observações
+            </label>
+
+            <textarea id="reserva-observacoes" rows="3" placeholder="Informações adicionais da reserva..."></textarea>
+
+            <div class="reserva-botoes">
+
+                <button type="button" id="cancelar-modal-reserva">
+                    Cancelar
+                </button>
+
+                <button type="submit" id="confirmar-reserva">
+                    Confirmar reserva
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
     <script src="js/protecao.js"></script>
-
     <script src="js/estoque.js"></script>
-
+    <script src="js/menu.js"></script>
 </body>
+
 </html>
