@@ -1,124 +1,273 @@
 const $ = id => document.getElementById(id);
 
+let carregandoDashboard = false;
+
 const moeda = valor => Number(valor).toLocaleString("pt-BR", {
+
     style: "currency",
+
     currency: "BRL"
+
 });
 
 function dataBrasil(data) {
 
     return new Date(data).toLocaleDateString("pt-BR", {
+
         timeZone: "America/Sao_Paulo"
+
     });
 
 }
 
-function atualizarDashboard() {
+// ATUALIZAR DASHBOARD ONLINE
 
-    const estoque = JSON.parse(
-        localStorage.getItem("realAppleEstoque") || "[]"
-    );
+async function atualizarDashboard() {
 
-    const vendas = JSON.parse(
-        localStorage.getItem("realAppleVendas") || "[]"
-    );
+    if (carregandoDashboard) return;
 
-    const hoje = dataBrasil(new Date());
-
-    // Data atual
+    carregandoDashboard = true;
 
     $("data-atual").textContent =
         new Date().toLocaleDateString("pt-BR", {
+
             weekday: "long",
+
             day: "numeric",
+
             month: "long",
+
             year: "numeric",
+
             timeZone: "America/Sao_Paulo"
+
         });
 
-    // Quantidade de aparelhos disponíveis
+    try {
 
-    const lacrados = estoque.filter(
-        aparelho => aparelho.tipo === "lacrado"
-    ).length;
+        const partes = new Intl.DateTimeFormat("en-CA", {
 
-    const seminovos = estoque.filter(
-        aparelho => aparelho.tipo === "seminovo"
-    ).length;
+            timeZone: "America/Sao_Paulo",
 
-    // Vendas realizadas hoje
+            year: "numeric",
 
-    const vendasHoje = vendas.filter(
-        venda => dataBrasil(venda.data) === hoje
-    );
+            month: "2-digit",
 
-    const faturamento = vendasHoje.reduce(
-        (total, venda) =>
-            total + Math.round(Number(venda.total) * 100), 0
-    ) / 100;
+            day: "2-digit"
 
-    // Atualizar indicadores
+        }).formatToParts(new Date());
 
-    $("total-lacrados").textContent = lacrados;
+        const obter = tipo =>
+            partes.find(p => p.type === tipo).value;
 
-    $("total-seminovos").textContent = seminovos;
+        const hoje =
+            `${obter("year")}-${obter("month")}-${obter("day")}`;
 
-    $("total-vendas").textContent = vendasHoje.length;
+        const inicio = new Date(
+            hoje + "T00:00:00-03:00"
+        );
 
-    $("faturamento").textContent = moeda(faturamento);
+        const fim = new Date(
+            inicio.getTime() + 86400000
+        );
 
-    // Últimas vendas
+        // CONSULTAR ESTOQUE E ÚLTIMAS VENDAS
 
-    const tabela = $("lista-vendas");
+        const [
+            lacrados,
+            seminovos,
+            ultimas
+        ] = await Promise.all([
 
-    tabela.replaceChildren();
+            db.from("estoque")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
+                .eq("tipo", "lacrado")
+                .eq("status", "disponivel"),
 
-    const ultimasVendas = [...vendas].sort(
-        (a, b) => new Date(b.data) - new Date(a.data)
-    ).slice(0, 5);
+            db.from("estoque")
+                .select("id", {
+                    count: "exact",
+                    head: true
+                })
+                .eq("tipo", "seminovo")
+                .eq("status", "disponivel"),
 
-    if (ultimasVendas.length === 0) {
+            db.from("vendas")
+                .select("*")
+                .order("data", { ascending: false })
+                .order("id", { ascending: false })
+                .limit(5)
+
+        ]);
+
+        if (lacrados.error) throw lacrados.error;
+
+        if (seminovos.error) throw seminovos.error;
+
+        if (ultimas.error) throw ultimas.error;
+
+        // CONSULTAR VENDAS DO DIA
+
+        let vendasHoje = [];
+
+        let pagina = 0;
+
+        const limite = 500;
+
+        while (true) {
+
+            const { data, error } = await db
+                .from("vendas")
+                .select("id, total, data")
+                .gte("data", inicio.toISOString())
+                .lt("data", fim.toISOString())
+                .order("data", { ascending: false })
+                .order("id", { ascending: false })
+                .range(
+                    pagina * limite,
+                    (pagina + 1) * limite - 1
+                );
+
+            if (error) throw error;
+
+            vendasHoje.push(...data);
+
+            if (data.length < limite) break;
+
+            pagina++;
+
+        }
+
+        // CALCULAR FATURAMENTO
+
+        const faturamento = vendasHoje.reduce(
+
+            (total, venda) =>
+                total + Math.round(Number(venda.total) * 100),
+
+            0
+
+        ) / 100;
+
+        // ATUALIZAR INDICADORES
+
+        $("total-lacrados").textContent =
+            lacrados.count ?? 0;
+
+        $("total-seminovos").textContent =
+            seminovos.count ?? 0;
+
+        $("total-vendas").textContent =
+            vendasHoje.length;
+
+        $("faturamento").textContent =
+            moeda(faturamento);
+
+        // ÚLTIMAS VENDAS
+
+        const tabela = $("lista-vendas");
+
+        tabela.replaceChildren();
+
+        const ultimasVendas = ultimas.data || [];
+
+        if (ultimasVendas.length === 0) {
+
+            const celula = tabela.insertRow().insertCell();
+
+            celula.colSpan = 5;
+
+            celula.className = "empty-state";
+
+            celula.textContent =
+                "Nenhuma venda registrada.";
+
+            return;
+
+        }
+
+        ultimasVendas.forEach(venda => {
+
+            const linha = tabela.insertRow();
+
+            const valores = [
+
+                venda.produto,
+
+                venda.vendedor,
+
+                venda.pagamento,
+
+                moeda(venda.total),
+
+                dataBrasil(venda.data)
+
+            ];
+
+            valores.forEach(valor => {
+
+                linha.insertCell().textContent = valor;
+
+            });
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("total-lacrados").textContent = "—";
+
+        $("total-seminovos").textContent = "—";
+
+        $("total-vendas").textContent = "—";
+
+        $("faturamento").textContent = "—";
+
+        const tabela = $("lista-vendas");
+
+        tabela.replaceChildren();
 
         const celula = tabela.insertRow().insertCell();
 
         celula.colSpan = 5;
-        celula.className = "empty-state";
-        celula.textContent = "Nenhuma venda registrada.";
 
-        return;
+        celula.className = "empty-state";
+
+        celula.textContent =
+            "Não foi possível carregar os dados.";
+
+    } finally {
+
+        carregandoDashboard = false;
 
     }
 
-    ultimasVendas.forEach(venda => {
+}
 
-        const linha = tabela.insertRow();
+// INICIAR DASHBOARD
 
-        const valores = [
-            venda.produto,
-            venda.vendedor,
-            venda.pagamento,
-            moeda(venda.total),
-            dataBrasil(venda.data)
-        ];
+async function iniciarDashboard() {
 
-        valores.forEach(valor => {
-            linha.insertCell().textContent = valor;
-        });
+    const { data, error } = await db.auth.getUser();
 
-    });
+    if (error || !data.user) return;
+
+    const acesso = await db.rpc("usuario_autorizado");
+
+    if (acesso.error || acesso.data !== true) return;
+
+    await atualizarDashboard();
+
+    window.addEventListener("focus", atualizarDashboard);
+
+    window.addEventListener("pageshow", atualizarDashboard);
+
+    setInterval(atualizarDashboard, 30000);
 
 }
 
-atualizarDashboard();
-
-// Atualiza quando outra aba altera os dados.
-
-window.addEventListener("storage", atualizarDashboard);
-
-window.addEventListener("focus", atualizarDashboard);
-
-window.addEventListener("pageshow", atualizarDashboard);
-
-// Atualização automática a cada 30 segundos.
-
-setInterval(atualizarDashboard, 30000);
+iniciarDashboard();

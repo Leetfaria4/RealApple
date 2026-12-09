@@ -1,8 +1,8 @@
 const $ = id => document.getElementById(id);
 
-let vendas = JSON.parse(
-    localStorage.getItem("realAppleVendas") || "[]"
-);
+let vendas = [];
+let carregandoHistorico = false;
+let erroHistorico = "";
 
 let vendasFiltradas = [];
 
@@ -64,7 +64,7 @@ function carregarVendedores() {
 }
 
 function filtrarVendas() {
-
+    if (carregandoHistorico || erroHistorico) return;
     const inicio = $("data-inicial").value;
     const fim = $("data-final").value;
     const vendedor = $("filtro-vendedor").value;
@@ -337,5 +337,140 @@ $("exportar-excel").addEventListener("click", () => {
 
 });
 
-carregarVendedores();
-filtrarVendas();
+// CARREGAR HISTÓRICO ONLINE
+
+async function carregarHistorico() {
+
+    if (carregandoHistorico) return;
+
+    carregandoHistorico = true;
+
+    $("exportar-excel").disabled = true;
+
+    try {
+
+        let registros = [];
+        let pagina = 0;
+
+        const limite = 500;
+
+        while (true) {
+
+            const { data, error } = await db
+                .from("vendas")
+                .select("*")
+                .order("data", { ascending: false })
+                .order("id", { ascending: false })
+                .range(
+                    pagina * limite,
+                    (pagina + 1) * limite - 1
+                );
+
+            if (error) throw error;
+
+            registros.push(...data);
+
+            if (data.length < limite) break;
+
+            pagina++;
+
+        }
+
+        vendas = registros.map(venda => ({
+
+            ...venda,
+
+            valorUnitario: Number(venda.valor_unitario),
+
+            total: Number(venda.total),
+
+            pagamentos: {
+
+                Pix: Number(venda.pix),
+
+                Dinheiro: Number(venda.dinheiro),
+
+                Crédito: Number(venda.credito),
+
+                Débito: Number(venda.debito)
+
+            }
+
+        }));
+
+        const vendedorSelecionado =
+            $("filtro-vendedor").value;
+
+        carregarVendedores();
+
+        $("filtro-vendedor").value =
+            vendedorSelecionado;
+
+        erroHistorico = "";
+
+        carregandoHistorico = false;
+
+        filtrarVendas();
+
+        $("exportar-excel").disabled = false;
+
+    } catch (error) {
+
+        console.error(error);
+
+        erroHistorico =
+            "Não foi possível carregar o histórico.";
+
+        vendas = [];
+        vendasFiltradas = [];
+
+        $("historico-total").textContent = "—";
+        $("historico-quantidade").textContent = "—";
+        $("historico-aparelhos").textContent = "—";
+        $("historico-media").textContent = "—";
+
+        $("historico-pagamentos").replaceChildren();
+
+        const tabela = $("historico-body");
+
+        tabela.replaceChildren();
+
+        const celula = tabela.insertRow().insertCell();
+
+        celula.colSpan = 9;
+
+        celula.className = "empty-state";
+
+        celula.textContent = erroHistorico;
+
+    } finally {
+
+        carregandoHistorico = false;
+
+    }
+
+}
+
+// INICIAR HISTÓRICO
+
+async function iniciarHistorico() {
+
+    $("exportar-excel").disabled = true;
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) return;
+
+    const acesso = await db.rpc("usuario_autorizado");
+
+    if (acesso.error || acesso.data !== true) return;
+
+    await carregarHistorico();
+
+    window.addEventListener("focus", carregarHistorico);
+
+    setInterval(carregarHistorico, 30000);
+
+}
+
+iniciarHistorico();
